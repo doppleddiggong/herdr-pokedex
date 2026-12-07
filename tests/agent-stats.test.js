@@ -1,7 +1,7 @@
 // Run with: node --test tests/agent-stats.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseContext, parseModel } from "../mods/fellowship/agent-stats.js";
+import { parseContext, parseModel } from "../mods/pokedex-agents/agent-stats.js";
 
 const screen = (...lines) => ["some chat output", "", ...lines].join("\n");
 

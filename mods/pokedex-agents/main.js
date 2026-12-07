@@ -1,6 +1,5 @@
 import { catalog, searchPokemon } from "./catalog.js";
-import { sprites } from "./sprites.js";
-import { genVDelays } from "./gen-v.js";
+import { heroSprite, loadAvatars } from "./avatars.js";
 // Agents in grouped or priority views; parents take their most urgent sub-agent's place.
 
 import { View, div, image, svg } from "gpui-kit";
@@ -87,46 +86,13 @@ const SPRITE_SIZE = 36;
 const RAIL_SPRITE_SIZE = 28;
 const MOOD = { working: "in tall grass", blocked: "wild Pokémon appeared!", idle: "at Pokémon Center", resting: "at Pokémon Center", done: "Done" };
 const moodOf = status => MOOD[status] ?? status;
-const titleCase = id => catalog[id - 1]?.ko ?? "";
+const titleCase = id => catalog[id - 1]?.name ?? "";
 const STATS_PERIOD = 15000;
 const CTX_WARN = 50;
 const CTX_DANGER = 80;
 const CTX_BAR_HEIGHT = 3;
 const CARD_LINE_HEIGHT = 17;
 const CARD_PADDING_Y = 14;
-function heroSprite(id, status, size = SPRITE_SIZE) {
-  const delays = genVDelays[id];
-  if (delays) {
-    const extent = Math.min(32, size);
-    const inset = Math.floor((size - extent) / 2);
-    const frame = index => image(`mods/pokedex-agents/gen-v/${id}-${index}.png`)
-      .absolute().left(inset).top(inset).w(extent).h(extent);
-    const box = div().size(size).flex_none().relative();
-    const first = frame(0);
-    if (status !== "working") return box.child(first);
-    const period = delays[0] + delays[1];
-    // The opacity curves cross after the first frame's share of the cycle.
-    const from = 0.5 + 95 * delays[0] / period;
-    const to = from - 95;
-    // Reuse Herdr's native two-layer animation as in the original Agents mod.
-    return box
-      .child(first.loop("opacity", { from, to, period, easing: "linear" }))
-      .child(frame(1).loop("opacity", { from: 1 - from, to: 1 - to, period, easing: "linear" }));
-  }
-  const dimensions = sprites[id];
-  const frame = div().size(size).flex_none().relative();
-  if (dimensions) {
-    const [width, height] = dimensions;
-    const moving = status === "working";
-    const scale = Math.min(size / width, size / height);
-    const top = Math.round((size - height * scale) / 2);
-    return frame.child(image(`mods/pokedex-agents/sprites/${id}.png`)
-      .absolute().left(Math.round((size - width * scale) / 2)).top(top).w(width * scale).h(height * scale));
-  }
-  return div().size(size).flex_none().flex().items_center().justify_center()
-    .child(image("mods/pokedex-agents/default.svg").w(size).h(size));
-}
-
 function castFor(list) {
   const stored = readCast();
   const cast = { ...stored };
@@ -152,52 +118,116 @@ function saveCast(cast) {
 }
 
 export default class Agents extends View {
-  openPicker(address) {
-    openOverlay({ mod: "pokedex-agents", kind: "popup", width: 440, height: 420, props: { address } });
+  openAgentEditor(address) {
+    const stills = this.assets && Object.fromEntries(
+      Object.entries(this.assets).map(([id, avatar]) => [id, { still: avatar.still }]),
+    );
+    openOverlay({ mod: "pokedex-agents", kind: "dialog", width: 452, height: 486,
+      props: { editorAddress: address, ...(stills ? { stills } : {}) } });
+  }
+
+  option(t, id, label, onClick, primary = false) {
+    return div().id(id).h(30).px(11).rounded(6).flex_none().flex().items_center()
+      .bg(primary ? t.solid : t.chrome).text_color(primary ? t.solid_foreground : t.foreground)
+      .cursor_pointer().hover(el => el.bg(primary ? t.accent : t.hover)).on_click(onClick).child(label);
+  }
+
+  saveAgent() {
+    const { editorAddress, overlay } = this.editorTarget;
+    const agent = agents().find(a => a.address === editorAddress);
+    if (agent) {
+      const name = this.renameInput.value().trim();
+      if (name !== this.initialName) run("pane.rename", { pane: agent.pane, name });
+      if (this.selected !== this.initialPokemon) saveCast({ ...readCast(), [editorAddress]: this.selected });
+    }
+    closeOverlay(overlay);
+  }
+
+  loadSprites(cx) {
+    if (checking()) return;
+    cx.spawn(async cx => {
+      this.assets = await loadAvatars();
+      cx.notify();
+    });
   }
 
   close() {
     this.search?.release();
+    this.renameInput?.release();
   }
 
-  picker(t) {
-    const { address, overlay } = props();
-    const saved = readCast()[address] ?? 1;
-    this.selected ??= saved;
-    const option = (id, label, apply) => div().id(id).px(6).py(4).rounded(4)
-      .hover(el => el.bg(t.hover)).on_click(apply).child(label);
+  editor(t) {
+    const { editorAddress, overlay } = this.editorTarget;
+    if (!agents().some(a => a.address === editorAddress)) {
+      return v_flex().size_full().p(14).gap(8).bg(t.popover).text_color(t.foreground)
+        .child(div().child("Agent unavailable"))
+        .child(this.option(t, "close-editor", "Close", () => closeOverlay(overlay)));
+    }
     const query = this.search.value();
     const matches = searchPokemon(query);
-    const rows = Array.from({ length: Math.ceil(matches.length / 6) }, (_, index) =>
+    const rows = Array.from({ length: this.assets ? Math.ceil(matches.length / 6) : 0 }, (_, index) =>
       h_flex().flex_none().gap(4).children(matches.slice(index * 6, index * 6 + 6).map(entry =>
-        div().id(`pokemon-${entry.id}`).w(64).h(64).border(1)
-          .border_color(entry.id === this.selected ? t.accent : t.border)
+        div().id("pokemon-" + entry.id).w(64).h(62).rounded(7).border(1).cursor_pointer()
+          .border_color(entry.id === this.selected ? t.accent : t.border).bg(entry.id === this.selected ? t.selected : t.chrome)
           .hover(el => el.bg(t.hover))
           .on_click((_event, cx) => { this.selected = entry.id; cx.notify(); })
-          .child(v_flex().items_center().child(heroSprite(entry.id)).child(div().text_size(11).child(entry.ko))))));
-    return v_flex().size_full().px(10).py(10).gap(6).bg(t.popover).text_color(t.foreground)
-      .child(div().flex_none().child("Select Pokémon"))
-      .child(Input.new(this.search).h(30).px(8).bg(t.canvas).text_color(t.foreground))
-      .child(v_flex().id(`pokemon-grid-${query}`).flex_1().min_h(0).pr(8).gap(4)
+          .child(v_flex().size_full().justify_center().items_center()
+            .child(heroSprite(this.assets, entry.id, null, 33))
+            .child(div().text_size(11).child(entry.name))))));
+    return v_flex().size_full().p(14).gap(8).bg(t.popover).text_color(t.foreground)
+      .child(h_flex().flex_none().items_center().gap(8)
+        .child(div().flex_none().font_semibold().text_size(15).child("Edit Agent"))
+        .child(div().flex_1())
+        .child(div().flex_none().text_size(11).text_color(t.muted).child("hc address"))
+        .child(div().min_w(0).truncate().px(6).py(3).rounded(4).bg(t.selected)
+          .font_semibold().tooltip(editorAddress).child(editorAddress))
+        .child(this.option(t, "copy-address", this.copied ? "Copied" : "Copy", (_event, cx) => {
+          cx.write_to_clipboard(editorAddress);
+          this.copied = true;
+          cx.notify();
+        })))
+      .child(v_flex().flex_none().gap(4)
+        .child(div().text_size(11).text_color(t.muted).child("Display name"))
+        .child(h_flex().gap(7).items_center()
+          .child(Input.new(this.renameInput).flex_1().min_w(0).h(34).px(9).rounded(6).border(1).border_color(t.border).bg(t.canvas))
+          .child(this.option(t, "reset-name", "Reset", (_event, cx) => {
+            this.renameInput.set_value("");
+            cx.notify();
+          }))))
+      .child(v_flex().flex_none().gap(4)
+        .child(div().text_size(11).text_color(t.muted).child("Pokémon icon"))
+        .child(Input.new(this.search).h(30).px(9).rounded(6).border(1).border_color(t.border).bg(t.canvas)))
+      .child(v_flex().id("pokemon-grid-" + query).flex_1().min_h(0).pr(8).gap(4)
         .overflow_y_scrollbar().mode("always")
-        .when(matches.length === 0, el => el.child("No Pokémon found"))
+        .when(!this.assets, el => el.child(div().text_color(t.muted).child("Loading Pokémon…")))
+        .when(Boolean(this.assets) && matches.length === 0, el => el.child("No Pokémon found"))
         .children(rows))
       .child(h_flex().flex_none().gap(6).items_center()
-        .child(heroSprite(this.selected)).child(titleCase(this.selected))
-        .child(option("apply", "Apply", () => {
-          saveCast({ ...readCast(), [address]: this.selected });
-          closeOverlay(overlay);
-        }))
-        .child(option("cancel", "Cancel", () => closeOverlay(overlay))));
+        .child(this.assets ? heroSprite(this.assets, this.selected) : div().size(36).flex_none())
+        .child(div().min_w(0).truncate().child(titleCase(this.selected)))
+        .child(div().flex_1())
+        .child(this.option(t, "cancel", "Cancel", () => closeOverlay(overlay)))
+        .child(this.option(t, "save", "Save", () => this.saveAgent(), true)));
   }
 
   init(_props, cx) {
-    if (props()?.address) {
+    const { editorAddress, overlay, sortMenu, stills } = props() ?? {};
+    if (editorAddress) {
+      this.editorTarget = { editorAddress, overlay };
+      this.assets = stills;
+      const agent = agents().find(a => a.address === editorAddress);
+      this.initialName = agent?.pane_name ?? "";
+      this.initialPokemon = readCast()[editorAddress] ?? 1;
+      this.selected = this.initialPokemon;
+      this.renameInput = InputState.new({ value: this.initialName, placeholder: "Use Pokémon name" });
+      this.renameInput.on("submit", () => this.saveAgent());
       this.search = InputState.new({ placeholder: "Search name or number" });
       this.search.on("change", (_event, context) => context.notify());
+      if (!this.assets) this.loadSprites(cx);
       return;
     }
-    if (props()?.sortMenu) return;
+    if (sortMenu) return;
+    this.loadSprites(cx);
     this.folded = new Set();
     // Each agent's last state and when it changed (ms), kept across restarts.
     try { this.changed = JSON.parse(localStorage.getItem("changed") ?? "{}"); } catch { this.changed = {}; }
@@ -206,10 +236,10 @@ export default class Agents extends View {
     if (!Array.isArray(this.pendingPins)) this.pendingPins = [];
     if (!this.pendingPins.length) localStorage.removeItem("pins");
     this.migratingPins = new Set();
-    cx.timer.every(30000, (cx) => cx.notify());
     // Each agent's model and context use, read off its screen: { model, ctx }.
     this.stats = {};
     if (checking()) return;
+    cx.timer.every(30000, (cx) => cx.notify());
     cx.timer.every(STATS_PERIOD, (cx) => this.readStats(cx));
     this.readStats(cx);
   }
@@ -223,8 +253,7 @@ export default class Agents extends View {
         const address = list[i].address;
         const before = this.stats[address];
         if (r.status === "rejected" || r.value.code !== 0) {
-          console.warn(`fellowship: hc read ${address} failed: ${r.reason ?? r.value.stderr.trim()}`);
-          if (before) next[address] = before;
+          if (before?.model) next[address] = { model: before.model, ctx: null };
           return;
         }
         // The start banner scrolls away: keep the model once seen.
@@ -331,7 +360,7 @@ export default class Agents extends View {
     });
   }
 
-  subRow(t, s, shown, compact) {
+  subRow(t, s, shown, compact, displayName) {
     const k = s.t;
     const st = kidStatus(k, this.listed);
     const pic = icon(k.program, 14, t.foreground);
@@ -353,7 +382,10 @@ export default class Agents extends View {
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
-      .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
+      .when(this.listed.has(k.address), el => el.on_mouse_down("right", () => this.openAgentEditor(k.address)))
+      .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(displayName || k.name || k.template || k.program?.name || ""))
+      .child(div().max_w(82).flex_none().truncate().px(4).text_size(10).text_color(t.muted)
+        .tooltip("hc address: " + k.address).child(k.address))
       .child(this.status(t, { status: st }, compact));
   }
 
@@ -370,7 +402,7 @@ export default class Agents extends View {
 
   render(cx) {
     const t = theme();
-    if (props()?.address) return this.picker(t);
+    if (this.editorTarget) return this.editor(t);
     if (props()?.sortMenu) return this.sortMenu(t);
     const collapsed = narrow();
     const sort = sortOf();
@@ -382,6 +414,7 @@ export default class Agents extends View {
     const now = Date.now();
     this.track(list, now);
     const cast = castFor(list);
+    const displayNames = new Map(list.map(a => [a.address, a.pane_name || titleCase(cast[a.address])]));
     // A kept sub-agent (one with a pane) is in agents() too: where a tree shows
     // it, it gets no row of its own, unless it's pinned.
     const nested = new Set(collapsed ? [] : list.flatMap((a) => this.tree(all, a.address).map((s) => s.t.address)));
@@ -401,7 +434,7 @@ export default class Agents extends View {
       const subs = collapsed ? [] : this.tree(all, a.address);
       const r = row(a, i, subs);
       if (this.folded.has(a.address)) return [r];
-      return [r, ...subs.map((s) => this.subRow(t, s, shown, byPriority))];
+      return [r, ...subs.map((s) => this.subRow(t, s, shown, byPriority, displayNames.get(s.t.address)))];
     };
 
     // The fold chevron; folded, the count too, colored by the most urgent one.
@@ -452,9 +485,8 @@ export default class Agents extends View {
     const row = (a, i, subs = []) => {
       const pic = icon(a.program, 16, t.foreground);
       const more = detail.get(a.address);
-      // An agent on another machine (`vps/t7`) says which.
-      const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
       const hero = cast[a.address];
+      const displayName = displayNames.get(a.address);
 
       if (collapsed) {
         return h_flex()
@@ -466,10 +498,10 @@ export default class Agents extends View {
           .gap(4)
           .when(a.focused, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
-          .when(Boolean(hero), (el) => el.tooltip(titleCase(hero)))
-          .on_mouse_down("right", () => this.openPicker(a.address))
+          .tooltip(displayName ? displayName + " · hc " + a.address : a.address)
+          .on_mouse_down("right", () => this.openAgentEditor(a.address))
           .on_click(() => run("pane.focus", { pane: a.pane }))
-          .child(h_flex().flex_1().min_w(0).justify_end().child(hero ? heroSprite(hero, a.status, RAIL_SPRITE_SIZE) : pic))
+          .child(h_flex().flex_1().min_w(0).justify_end().child(hero ? heroSprite(this.assets, hero, a.status, RAIL_SPRITE_SIZE) : pic))
           .child(h_flex().w(14).flex_none().items_center().justify_center().child(this.status(t, a, true)));
       }
       const when = this.since(a);
@@ -496,7 +528,7 @@ export default class Agents extends View {
       // Without a space header above (priority, pinned) the row names its space.
       const full = byPriority || isPinned;
       const name = full ? a.space_name || label(a) : more ?? (/^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a));
-      const sprite = hero ? heroSprite(hero, a.status) : pic;
+      const sprite = hero ? heroSprite(this.assets, hero, a.status) : pic;
       const stat = this.stats[a.address];
       const hasCtx = stat?.ctx != null;
       const place = full ? name : null;
@@ -522,7 +554,7 @@ export default class Agents extends View {
           cx.notify();
         })
         .on_click(() => run("pane.focus", { pane: a.pane }))
-        .on_mouse_down("right", () => this.openPicker(a.address))
+        .on_mouse_down("right", () => this.openAgentEditor(a.address))
         .when(Boolean(sprite), el => el.child(div().id(`agent-fold-${a.address}`)
           .when(subs.length > 0, el => el.on_click((_e, cx) => {
             cx.stop_propagation();
@@ -531,14 +563,15 @@ export default class Agents extends View {
           })).child(sprite)))
         .child(v_flex().flex_1().min_w(0).gap(1)
           .when(Boolean(hero), el => el.child(h_flex().min_w(0).gap(6).items_center()
-            .child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(titleCase(hero)))
+            .child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(displayName))
+            .child(div().max_w(82).flex_none().truncate().rounded(4).px(4).bg(t.chrome)
+              .text_size(10).text_color(t.muted).tooltip("hc address: " + a.address).child(a.address))
             .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t[a.status] ?? t.dim).child(moodOf(a.status)))))
           .child(v_flex().min_w(0).gap(1).text_size(hero ? 11.5 : 13)
             .when(Boolean(stat?.model), el => el.child(div().min_w(0).truncate().text_color(idle || hero ? t.muted : t.foreground).child(stat.model)))
             .when(Boolean(place), el => el.child(div().min_w(0).truncate().font_semibold().text_color(t.foreground).child(place)))
             .when(Boolean(session), el => el.child(div().min_w(0).truncate().text_color(t.dim).child(session))))
           .when(hasCtx, el => el.child(this.ctxBar(t, stat.ctx))))
-        .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
         .when(this.hovered === a.address, el => el.child(pin))
         .when(this.hovered !== a.address && Boolean(when), el => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(now - when))))

@@ -99,7 +99,7 @@
                 "pane": {
                   "header": {
                     "content": {
-                      "mod": "pane"
+                      "mod": "pokedex-pane"
                     },
                     "reveal": "always",
                     "height": 30,
@@ -158,14 +158,14 @@
           "gap": 8
         },
         {
-          "id": "status",
-          "type": "block",
-          "content": {
-            "mod": "pokedex-status"
-          },
-          "size": {
-            "px": 28
-          }
+          "id": "status-row",
+          "type": "row",
+          "size": { "px": 28 },
+          "resizable": false,
+          "children": [
+            { "id": "status", "type": "block", "size": { "weight": 1 }, "content": { "mod": "pokedex-status" } },
+            { "id": "usage-limits", "type": "block", "size": { "weight": 1.35 }, "min": 138, "content": { "mod": "usage-limits" } }
+          ]
         }
       ],
       "resizable": false

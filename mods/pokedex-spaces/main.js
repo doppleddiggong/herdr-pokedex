@@ -4,7 +4,7 @@
 // switch, right-click for its menu, drag to reorder.
 
 import { View, div, svg, image } from "gpui-kit";
-import { v_flex, h_flex, ScrollHandle } from "gpui-base";
+import { v_flex, h_flex, ScrollHandle, Input, InputState } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, closeOverlay, props, exec, hc, theme, shared, setShared, watchFolder, window, layout } from "herdr";
 import { importedIcons } from "./icons.js";
 
@@ -54,10 +54,10 @@ async function both(a, b) {
 // that draws space avatars): one strong color per hue, light and dark alike.
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 
-const REALMS = ["회색배지", "블루배지", "오렌지배지", "무지개배지", "핑크배지", "골드배지", "진홍배지", "그린배지"];
-const ICONS = [...REALMS, "몬스터볼", "슈퍼볼", "하이퍼볼", "마스터볼"];
+const BADGES = ["Boulder", "Cascade", "Thunder", "Rainbow", "Soul", "Marsh", "Volcano", "Earth"]
+  .map((label, index) => [String(index + 1), label]);
 const REALMS_KEY = "pokedex.spaces.icons";
-const DEFAULT_ICON = "9";
+const DEFAULT_ICON = "1";
 const iconPath = id => importedIcons[id]
   ? `mods/pokedex-spaces/imported-icons/${id}.png`
   : `mods/pokedex-spaces/emblems/${id}.svg`;
@@ -75,7 +75,8 @@ function saveIcons(icons) {
 }
 
 function spaceIcon(space) {
-  return readIcons()[spaceKey(space)] ?? DEFAULT_ICON;
+  const id = String(readIcons()[spaceKey(space)] ?? DEFAULT_ICON);
+  return BADGES.some(([key]) => key === id) ? id : DEFAULT_ICON;
 }
 
 // A space speaks up only when something in it needs you.
@@ -89,7 +90,15 @@ export function tone(t, status) {
 
 export default class Spaces extends View {
   init(_props, cx) {
-    if (props()?.iconTarget) return;
+    if (props()?.iconTarget) {
+      const { iconTarget } = props();
+      const current = spaces().find(space => space.id === iconTarget.id);
+      this.initialName = current?.named ? current.name : "";
+      this.selectedIcon = spaceIcon(iconTarget);
+      this.renameInput = InputState.new({ value: this.initialName, placeholder: current?.name ?? "Space name" });
+      this.renameInput.on("submit", () => this.saveSpace());
+      return;
+    }
     this.git = {}; // where() -> { name, branch, ahead, behind, repo, linked }, null: not a repo
     this.checked = {}; // where() -> when it was last looked at
     this.unsure = new Set(); // where()s git couldn't answer for (a machine away)
@@ -311,31 +320,69 @@ export default class Spaces extends View {
     });
   }
 
-  menu(w) {
-    openOverlay({ mod: "pokedex-spaces", kind: "popup", width: 290, height: 390, props: { iconTarget: { id: w.id, machine: w.machine ?? null } } });
+  close() {
+    this.renameInput?.release();
   }
 
-  iconMenu(t) {
+  menu(w) {
+    openOverlay({ mod: "pokedex-spaces", kind: "dialog", width: 396, height: 324,
+      props: { iconTarget: { id: w.id, machine: w.machine ?? null } } });
+  }
+
+  editorButton(t, id, label, action, primary = false) {
+    return div().id(id).h(30).px(10).rounded(6).flex_none().flex().items_center()
+      .bg(primary ? t.solid : t.chrome).text_color(primary ? t.solid_foreground : t.foreground)
+      .cursor_pointer().hover(el => el.bg(primary ? t.accent : t.hover)).on_click(action).child(label);
+  }
+
+  saveSpace() {
     const { overlay, iconTarget } = props();
-    const key = spaceKey(iconTarget);
-    const current = spaceIcon(iconTarget);
-    return v_flex().size_full().px(8).py(8).bg(t.popover).text_color(t.foreground)
-      .child(div().py(4).child("Change Space Icon"))
-      .children(ICONS.map((label, index) => {
-        const id = String(index + 1);
-        return h_flex().id(`choose-icon-${id}`).h(24).gap(8).items_center()
-          .when(current === id, el => el.bg(t.selected))
-          .hover(el => el.bg(t.hover))
-          .on_click(() => {
-            saveIcons({ ...readIcons(), [key]: id });
-            closeOverlay(overlay);
-          })
-          .child(image(iconPath(id)).size(EMBLEM_SIZE)).child(label);
-      }))
-      .child(div().id("space-actions").py(6).hover(el => el.bg(t.hover)).on_click(() => {
-        closeOverlay(overlay);
-        this.spaceActions(iconTarget);
-      }).child("Space actions"));
+    const space = spaces().find(space => space.id === iconTarget.id);
+    if (space) {
+      const name = this.renameInput.value().trim();
+      if (name !== this.initialName) run("space.rename", { id: space.id, name });
+      if (this.badgePicked) {
+        saveIcons({ ...readIcons(), [spaceKey(iconTarget)]: this.selectedIcon });
+      }
+    }
+    closeOverlay(overlay);
+  }
+
+  spaceEditor(t) {
+    const { overlay, iconTarget } = props();
+    const tile = ([id, label]) => v_flex().id("choose-icon-" + id).w(79).h(52).gap(1).flex_none().rounded(7)
+      .border(1).border_color(this.selectedIcon === id ? t.accent : t.border)
+      .bg(this.selectedIcon === id ? t.selected : t.chrome)
+      .justify_center().items_center().cursor_pointer().hover(el => el.bg(t.hover))
+      .on_click((_event, cx) => { this.selectedIcon = id; this.badgePicked = true; cx.notify(); })
+      .child(image(iconPath(id)).w(25).h(25))
+      .child(div().text_size(10.5).child(label));
+    return v_flex().size_full().p(14).gap(9).bg(t.popover).text_color(t.foreground)
+      .child(h_flex().flex_none().gap(8).items_center()
+        .child(div().font_semibold().text_size(15).child("Edit Space"))
+        .child(div().flex_1())
+        .child(this.editorButton(t, "space-actions", "Space actions", () => {
+          closeOverlay(overlay);
+          this.spaceActions(iconTarget);
+        })))
+      .child(v_flex().flex_none().gap(4)
+        .child(div().text_size(11).text_color(t.muted).child("Display name"))
+        .child(h_flex().gap(7).items_center()
+          .child(Input.new(this.renameInput).flex_1().min_w(0).h(34).px(9).rounded(6).border(1).border_color(t.border).bg(t.canvas))
+          .child(this.editorButton(t, "reset-space-name", "Reset", (_event, cx) => {
+            this.renameInput.set_value("");
+            cx.notify();
+          }))))
+      .child(v_flex().id("space-icon-grid").flex_1().min_h(0).gap(6).overflow_y_scrollbar()
+        .child(div().text_size(11).font_semibold().text_color(t.muted).child("Kanto Gym Badges"))
+        .child(h_flex().gap(7).children(BADGES.slice(0, 4).map(tile)))
+        .child(h_flex().gap(7).children(BADGES.slice(4).map(tile))))
+      .child(h_flex().flex_none().gap(7).items_center()
+        .child(image(iconPath(this.selectedIcon)).size(24))
+        .child(div().min_w(0).truncate().child(BADGES[Number(this.selectedIcon) - 1][1]))
+        .child(div().flex_1())
+        .child(this.editorButton(t, "cancel-space", "Cancel", () => closeOverlay(overlay)))
+        .child(this.editorButton(t, "save-space", "Save", () => this.saveSpace(), true)));
   }
 
   spaceActions(w) {
@@ -575,7 +622,7 @@ export default class Spaces extends View {
   }
 
   render(cx) {
-    if (props()?.iconTarget) return this.iconMenu(theme());
+    if (props()?.iconTarget) return this.spaceEditor(theme());
     const t = theme();
     const collapsed = narrow();
     const palette = ["ansi6", "ansi3", "ansi4", "ansi5", "ansi2", "ansi1"];
