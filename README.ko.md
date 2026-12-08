@@ -2,7 +2,7 @@
 
 [English](README.md) · **한국어**
 
-Herdr를 위한 포켓몬 도트 스킨입니다. 단색 다크 터미널, 관동 151종의 영어 이름과 5세대 Black/White 정면 애니메이션, 관동 배지 Space 아이콘, 에이전트 편집, Usage 표시를 제공합니다.
+Herdr를 위한 포켓몬 도트 스킨입니다. 단색 다크 터미널, 관동 151종의 영어 이름과 5세대 Black/White 정면 애니메이션, 볼 26종 Space 아이콘, 에이전트 편집, Usage 표시를 제공합니다.
 
 [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth)를 기반으로 제작했습니다. 원본 라이선스는 [LICENSE](LICENSE)에 유지됩니다.
 
@@ -11,9 +11,9 @@ Herdr를 위한 포켓몬 도트 스킨입니다. 단색 다크 터미널, 관�
 - Working 에이전트는 로컬 GIF를 반복 재생합니다. 다른 상태와 선택 창에서는 정지 이미지를 표시합니다.
 - 에이전트를 우클릭하면 이름과 포켓몬 아이콘을 한 창에서 편집할 수 있습니다.
 - 카드와 편집 창에 실제 `hc` 주소를 표시합니다. 편집 창의 **Copy**로 `t5`, `vps/t7` 같은 주소를 복사할 수 있습니다.
-- Space를 우클릭하면 이름과 컬러 관동 배지 8종을 선택할 수 있습니다.
+- Space를 우클릭하면 이름과 볼 26종을 선택할 수 있습니다.
 - 원본 Herdr Usage Limits 모드의 서비스·모델별 한도, 초기화 시각, 표시 설정과 세션 선택을 제공합니다.
-- Working 터미널 헤더에 경과 시간과 확인 가능한 토큰 정보를 표시합니다.
+- 터미널 헤더에 마지막 명령의 시간과 확인 가능한 소비 토큰을 완료 후에도 표시합니다.
 
 ## 설치
 
@@ -34,7 +34,7 @@ Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/dop
 | `layouts/herdr-pokedex.json` | 전체 레이아웃 |
 | `themes/herdr-pokedex.json` | 다크 테마와 ANSI 팔레트 |
 | `mods/pokedex-agents/` | 에이전트 카드와 이름·아바타 편집 |
-| `mods/pokedex-spaces/` | Space 목록과 관동 배지 선택 |
+| `mods/pokedex-spaces/` | Space 목록과 볼 선택 |
 | `mods/pokedex-status/` | 상태 요약 |
 | `mods/pokedex-pane/` | 터미널 헤더 |
 | `mods/usage-limits/` | 원본 Usage Limits 모드 |
@@ -82,7 +82,9 @@ node tools/install-pokedex.mjs remove
 
 카드와 편집 창의 주소는 `hc` 명령에 사용할 실제 터미널 주소입니다. 예를 들어 `hc get t5`로 해당 터미널을 조회할 수 있습니다. 표시 이름을 바꾼 뒤에도 주소를 기준으로 작업을 요청할 수 있습니다.
 
-Space의 우클릭 편집 창에서도 이름과 아이콘을 함께 저장합니다. 아이콘은 Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, Earth의 관동 배지 8종입니다. 배지 선택이 없거나 이전 선택이 볼·포켓몬이면 회색배지를 기본으로 표시합니다. **Space actions**에서 기존 Space 메뉴를 열 수 있습니다.
+Space를 우클릭해 Edit Space에서 이름과 볼 아이콘을 함께 저장합니다. 기본 아이콘은 몬스터볼이며 이전 배지 선택도 기본 볼로 표시합니다. 선택창은 스크롤로 볼 26종을 제공합니다. **Space actions**에서 기존 Space 메뉴를 엽니다.
+
+Poké Ball, Great Ball, Ultra Ball, Master Ball, Safari Ball, Net Ball, Dive Ball, Nest Ball, Repeat Ball, Timer Ball, Luxury Ball, Premier Ball, Dusk Ball, Heal Ball, Quick Ball, Cherish Ball, Fast Ball, Level Ball, Lure Ball, Heavy Ball, Love Ball, Friend Ball, Moon Ball, Sport Ball, Park Ball, Dream Ball
 
 ## 로컬 스프라이트 팩
 
@@ -101,7 +103,7 @@ sprite-pack/
     151.gif
 ```
 
-GIF를 팩 루트의 `1.gif`부터 `151.gif`로 배치해도 됩니다. 기존 PNG 전용 팩도 대체 이미지로 사용할 수 있습니다. 기준 자산은 5세대 Black/White 정면 PNG와 GIF입니다. [정면 PNG](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/versions/generation-v/black-white) · [정면 GIF](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/versions/generation-v/black-white/animated)
+GIF를 팩 루트의 `1.gif`부터 `151.gif`로 배치해도 됩니다. 준비 도구는 GIF 첫 프레임에서 같은 캔버스 크기의 PNG를 생성해 정지 상태와 EditAgent에 사용합니다. 기존 PNG 전용 팩도 지원합니다. 다운로드 절차는 [RECIPE.md](RECIPE.md)의 한국어 절을 참고하세요.
 
 가져오기에는 Python 3와 Pillow가 필요합니다. 로컬 파일에서 프로젝트 캐시를 준비합니다.
 
@@ -123,9 +125,9 @@ python tools/prepare-gen-v.py "$env:POKEDEX_SPRITE_DIR" "$env:USERPROFILE/.confi
 
 런타임은 로컬 자산을 사용합니다. GIF가 없거나 손상되면 정지 이미지를 사용하고, 정지 이미지도 사용할 수 없으면 기본 마커를 표시합니다. GIF는 원본 프레임 시간, 합성, 투명도와 반복 정보를 유지합니다.
 
-### 컬러 관동 배지
+### Space 몬스터볼
 
-보조 도구가 원본 도트 자료를 다운로드해 로컬 Space 팩을 준비합니다. 배지에는 FireRed/LeafGreen 원본 픽셀을 바탕으로 컬러 팔레트를 적용합니다.
+도구는 PokéAPI 아이템 이미지에서 5세대까지의 볼 26종을 다운로드합니다. 이전 세대에서 전송된 포켓몬의 볼 종류도 포함합니다. 완료 출력은 `Space Poke Balls ready: 26/26`입니다.
 
 ```powershell
 $env:POKEDEX_SPACE_ICON_DIR = Join-Path $env:TEMP "pokedex-space-icons"
@@ -133,7 +135,7 @@ python tools/prepare-space-icons.py "$env:POKEDEX_SPACE_ICON_DIR"
 node tools/install-pokedex.mjs update
 ```
 
-마지막 명령은 보조 설치기로 관리하는 기존 설치용입니다. 신규 설치에는 `install`을 사용합니다. Space 편집 창은 팩의 1–8번 슬롯을 사용합니다. 기존 `$POKEDEX_SPRITE_DIR/space-icons` 경로도 지원합니다.
+마지막 명령은 보조 설치기로 관리하는 기존 설치용입니다. 신규 설치에는 `install`을 사용합니다. Space 편집 창은 팩의 9–34번 슬롯을 사용합니다. 기존 `$POKEDEX_SPRITE_DIR/space-icons` 경로도 지원합니다.
 
 ## Usage
 
@@ -145,9 +147,9 @@ node tools/install-pokedex.mjs update
 
 ## 터미널 헤더
 
-Working 중인 에이전트의 터미널 헤더에 경과 시간과 확인 가능한 토큰을 표시합니다. 시간은 Herdr가 보고한 Working 시작 시각을 기준으로 계산합니다.
+터미널 헤더는 마지막 명령의 경과 시간과 확인 가능한 소비 토큰을 표시하고, 완료 후에도 기록을 유지합니다. 다음 작업이 시작되면 새로 측정합니다. 시간은 Herdr가 보고한 Working 시작부터 완료 감지까지이며, 앱이 관측한 상태를 기준으로 합니다. 토큰은 Codex 로그의 요청별 누적 차이입니다. 확인 가능한 요청별 값이 없으면 `Tokens —`가 표시되며 툴팁에 `No verified command token reading`이 나타납니다.
 
-현재 Codex 요청의 기준 누적량과 토큰 기록을 확인할 수 있으면 해당 요청의 누적 차이를 `tokens`로 표시합니다. 세션 컨텍스트 토큰은 `ctx`, 확인 가능한 값이 없으면 `Tokens —`로 표시합니다. 헤더의 세션 데이터는 포커스된 터미널을 따릅니다. Windows에서 대화 연결이 필요하면 Usage 패널의 **Choose Codex session**을 사용합니다.
+Windows에서는 Usage Limits에 마우스를 올리고 **This session → Choose Codex session…**을 클릭한 뒤 현재 대화를 선택합니다. Settings의 Context·Calls·Compactions는 통계 표시 설정입니다. 대화 연결은 세션 선택 목록에서 수행합니다. 선택 후 토큰이 자동 갱신되며, Codex 프로세스를 재시작하면 다시 선택해야 할 수 있습니다. 후보 검색에는 실행 중인 Codex 프로세스의 작업 폴더를 사용합니다. 연결 전 작업의 토큰 복원은 보장하지 않습니다.
 
 ## 업데이트와 복원
 
@@ -165,7 +167,7 @@ node tools/install-pokedex.mjs update --replace-modified
 - Usage 코드와 포함 버전 — [원본 저장소](https://github.com/nozikov/herdr-usage-limits), [UPSTREAM.md](mods/usage-limits/UPSTREAM.md)
 - 포켓몬 명칭 — [PokéAPI 종 이름 데이터](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv)
 - 이미지 권리 고지 — [PokéAPI 이미지 고지](https://github.com/PokeAPI/sprites/blob/master/LICENCE.txt)
-- 배지 도트 자료 — [FireRed/LeafGreen 배지 시트](https://github.com/pret/pokefirered/blob/master/graphics/trainer_card/badges.png)
+- [PokéAPI ball item sprites](https://github.com/PokeAPI/sprites/tree/master/sprites/items)
 - 구현 및 실행 검증 — [작업 보고서](docs/PokemonPixelSkin_Fix1_Report.md)
 
 코드의 MIT 라이선스와 포켓몬 이미지의 사용 권리는 각각의 고지를 따릅니다. 가져온 포켓몬 자산은 로컬 캐시에 보관됩니다.

@@ -21,7 +21,7 @@ const PANE_REFRESH_MS = 15000;
 const sessionWanted = (prefs) => inPanel(prefs, "session") || prefs.sessionOnBar.length > 0;
 
 function panelIsEmpty(view, panel, session, prefs) {
-  const sessionPending = inPanel(prefs, "session") && (view.sessionChoices || view.sessionManual);
+  const sessionPending = (view.sessionChoices || view.sessionManual);
   return panel.empty && !session && !sessionPending;
 }
 
@@ -94,7 +94,7 @@ export default class UsageLimits extends View {
       if (terminal !== this.terminal || sessionRevision !== this.sessionRevision) return this.readSession(later);
       const keep = sessionWanted(this.prefs());
       this.session = keep ? read.session : null;
-      this.sessionChoices = keep ? read.choices : null;
+      this.sessionChoices = read.choices;
       this.sessionManual = read.manual;
       const data = read.session?.data;
       const previous = shared(PANE_USAGE);

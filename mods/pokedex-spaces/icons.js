@@ -1,1 +1,1 @@
-export const importedIcons = {};
+﻿export const importedIcons = {"12":true,"33":true,"11":true,"18":true,"16":true,"10":true,"21":true,"32":true,"22":true,"29":true,"17":true,"15":true,"31":true,"27":true,"28":true,"9":true,"24":true,"20":true,"34":true,"14":true,"25":true,"23":true,"30":true,"19":true,"13":true,"26":true};

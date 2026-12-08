@@ -34,7 +34,7 @@ export async function readTerminalSession(terminal, { claudeDirs = [], numbers =
       // session to the native PID and creation time, and use cwd only to list choices.
       if (terminal.includes("/")) return NO_SESSION;
       const args = ["-I", helperPath("helpers/codex-session.py"), String(pid),
-        binding?.id ?? "", binding?.identity ?? "", info.cwd ?? ""];
+        binding?.id ?? "", binding?.identity ?? "", info.foreground?.cwd ?? info.cwd ?? ""];
       const result = await exec("python", args, { timeout: SESSION_HELPER_DEADLINE_MS });
       return sessionReadResult(result, app, binding, pid, folderName(info.cwd));
     }

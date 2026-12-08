@@ -2,7 +2,7 @@
 
 **English** · [한국어](README.ko.md)
 
-A Pokémon pixel skin for Herdr with a solid dark terminal, English names for the original 151 Pokémon, Generation V Black/White front animations, Kanto badge icons for Spaces, agent customization, and usage limits.
+A Pokémon pixel skin for Herdr with a solid dark terminal, English names for the original 151 Pokémon, Generation V Black/White front animations, 26 ball icons for Spaces, agent customization, and usage limits.
 
 Built on Middle-earth for Herdr. The original license notice is preserved in this repository. [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth) · [License](LICENSE)
 
@@ -11,9 +11,9 @@ Built on Middle-earth for Herdr. The original license notice is preserved in thi
 - Working agents loop local GIF sprites. Other states and the picker use stationary images.
 - Right-click an agent to edit its display name and Pokémon icon in one window.
 - Agent cards and the editor show the real `hc` address. **Copy** copies an address such as `t5` or `vps/t7`.
-- Right-click a Space to edit its name and choose one of eight colored Kanto Gym Badges.
+- Right-click a Space to edit its name and choose one of 26 balls.
 - The original Herdr Usage Limits mod provides provider and model limits, reset times, display preferences, and session selection.
-- Working terminal headers show elapsed time and available token readings.
+- Terminal headers retain elapsed time and verified token consumption for the latest command after completion.
 
 ## Install
 
@@ -34,7 +34,7 @@ Read your local `~/.config/herdr-app/AGENTS.md` and this repository's recipe fir
 | `layouts/herdr-pokedex.json` | Window layout |
 | `themes/herdr-pokedex.json` | Dark theme and ANSI palette |
 | `mods/pokedex-agents/` | Agent cards and name/avatar editor |
-| `mods/pokedex-spaces/` | Spaces and Kanto badge picker |
+| `mods/pokedex-spaces/` | Spaces and ball picker |
 | `mods/pokedex-status/` | Status summary |
 | `mods/pokedex-pane/` | Terminal header |
 | `mods/usage-limits/` | Original Usage Limits mod |
@@ -82,7 +82,9 @@ Default names are English, such as `Pikachu`, `Gengar`, and `Eevee`. A custom na
 
 The address on the card and editor is the actual terminal address used by `hc`. For example, `hc get t5` reads that terminal's details. You can keep using the address when its display name changes.
 
-Right-click a Space to edit its name and icon together. The picker offers Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, and Earth badges. Spaces without a badge selection, including older ball or Pokémon selections, display the Boulder Badge. **Space actions** opens Herdr's existing Space menu.
+Right-click a Space to open Edit Space and save its name and ball icon together. Poké Ball is the default, including for previous badge selections. Scroll the picker to choose among 26 balls. **Space actions** opens the existing Space menu.
+
+Poké Ball, Great Ball, Ultra Ball, Master Ball, Safari Ball, Net Ball, Dive Ball, Nest Ball, Repeat Ball, Timer Ball, Luxury Ball, Premier Ball, Dusk Ball, Heal Ball, Quick Ball, Cherish Ball, Fast Ball, Level Ball, Lure Ball, Heavy Ball, Love Ball, Friend Ball, Moon Ball, Sport Ball, Park Ball, Dream Ball
 
 ## Local sprite packs
 
@@ -101,7 +103,7 @@ sprite-pack/
     151.gif
 ```
 
-GIFs named `1.gif` through `151.gif` in the pack root also work. Existing PNG-only packs remain usable as fallback images. The intended assets are Generation V Black/White front PNGs and GIFs. [Front PNGs](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/versions/generation-v/black-white) · [Front GIFs](https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/versions/generation-v/black-white/animated)
+GIFs named `1.gif` through `151.gif` in the pack root also work. Preparation extracts first-frame PNGs with matching canvas dimensions for idle states and EditAgent. PNG-only packs remain supported. Follow the English download instructions in [RECIPE.md](RECIPE.md).
 
 Importing requires Python 3 and Pillow. Prepare a project cache from your downloaded files:
 
@@ -123,9 +125,9 @@ Adjust the destination for a custom app home. Switch to another layout and back 
 
 The runtime uses local assets. A missing or damaged GIF falls back to a stationary image, then to the default marker if no usable still is available. Imported GIFs retain their original frame timing, compositing, transparency, and repeat information.
 
-### Colored Kanto badges
+### Space Poké Balls
 
-The helper downloads source pixel art and prepares a local Space pack. Badge colors are applied to the original FireRed/LeafGreen badge pixels.
+The tool downloads 26 PokéAPI ball item sprites covering types through Generation V, including balls retained by Pokémon transferred from earlier games. Confirm `Space Poke Balls ready: 26/26`.
 
 ```powershell
 $env:POKEDEX_SPACE_ICON_DIR = Join-Path $env:TEMP "pokedex-space-icons"
@@ -133,7 +135,7 @@ python tools/prepare-space-icons.py "$env:POKEDEX_SPACE_ICON_DIR"
 node tools/install-pokedex.mjs update
 ```
 
-The final command updates an installation managed by the helper installer. Use `install` for a fresh installation. The Space editor uses slots 1–8 in the pack. The older `$POKEDEX_SPRITE_DIR/space-icons` location is also supported.
+The final command updates an installation managed by the helper installer. Use `install` for a fresh installation. The Space editor uses slots 9–34 in the pack. The older `$POKEDEX_SPRITE_DIR/space-icons` location is also supported.
 
 ## Usage
 
@@ -145,9 +147,9 @@ Live Codex limit readings were verified in this environment. When Claude Code su
 
 ## Terminal header
 
-While an agent is Working, its terminal header shows elapsed time and available token readings. Time is measured from the Working start reported by Herdr.
+The terminal header shows elapsed time and verified token consumption for the latest command, retaining the result after completion. A new command starts a new measurement. Time runs from the Working start reported by Herdr until completion is detected, based on states observed by the app. Tokens are the per-request cumulative delta in the Codex log. When a verified request reading is unavailable, the header shows `Tokens —` with the tooltip `No verified command token reading`.
 
-When a Codex rollout provides a baseline and token count for the current request, the header shows the request's cumulative delta as `tokens`. Session context tokens are labeled `ctx`. An unavailable reading displays `Tokens —`. Header session data follows the focused terminal. On Windows, use **Choose Codex session** in the Usage panel when a conversation needs to be associated with the terminal.
+On Windows, hover over Usage Limits, click **This session → Choose Codex session…**, and select the current conversation. Context, Calls and Compactions in Settings control statistics visibility. Use the session picker to bind the conversation. Token readings then refresh automatically. Restarting the Codex process may require selecting the session again. Candidate discovery uses the running Codex process working directory. Token recovery for commands completed before binding is not guaranteed.
 
 ## Update and restore
 
@@ -165,7 +167,7 @@ Backups live under `backups/herdr-pokedex/` in the app home. To restore a revisi
 - Usage code and included revision — [Upstream repository](https://github.com/nozikov/herdr-usage-limits), [UPSTREAM.md](mods/usage-limits/UPSTREAM.md)
 - Pokémon names — [PokéAPI species names](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv)
 - Image rights notice — [PokéAPI image notice](https://github.com/PokeAPI/sprites/blob/master/LICENCE.txt)
-- Badge pixel art — [FireRed/LeafGreen badge sheet](https://github.com/pret/pokefirered/blob/master/graphics/trainer_card/badges.png)
+- [PokéAPI ball item sprites](https://github.com/PokeAPI/sprites/tree/master/sprites/items)
 - Implementation and execution checks — [Work report, in Korean](docs/PokemonPixelSkin_Fix1_Report.md)
 
 The code's MIT license and the Pokémon image rights follow their respective notices. Imported Pokémon assets are kept in a local cache.

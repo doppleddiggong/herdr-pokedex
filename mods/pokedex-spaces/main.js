@@ -54,10 +54,10 @@ async function both(a, b) {
 // that draws space avatars): one strong color per hue, light and dark alike.
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 
-const BADGES = ["Boulder", "Cascade", "Thunder", "Rainbow", "Soul", "Marsh", "Volcano", "Earth"]
-  .map((label, index) => [String(index + 1), label]);
+const BALLS = ["Poké Ball", "Great Ball", "Ultra Ball", "Master Ball", "Safari Ball", "Net Ball", "Dive Ball", "Nest Ball", "Repeat Ball", "Timer Ball", "Luxury Ball", "Premier Ball", "Dusk Ball", "Heal Ball", "Quick Ball", "Cherish Ball", "Fast Ball", "Level Ball", "Lure Ball", "Heavy Ball", "Love Ball", "Friend Ball", "Moon Ball", "Sport Ball", "Park Ball", "Dream Ball"]
+  .map((label, index) => [String(index + 9), label]);
 const REALMS_KEY = "pokedex.spaces.icons";
-const DEFAULT_ICON = "1";
+const DEFAULT_ICON = "9";
 const iconPath = id => importedIcons[id]
   ? `mods/pokedex-spaces/imported-icons/${id}.png`
   : `mods/pokedex-spaces/emblems/${id}.svg`;
@@ -76,7 +76,7 @@ function saveIcons(icons) {
 
 function spaceIcon(space) {
   const id = String(readIcons()[spaceKey(space)] ?? DEFAULT_ICON);
-  return BADGES.some(([key]) => key === id) ? id : DEFAULT_ICON;
+  return BALLS.some(([key]) => key === id) ? id : DEFAULT_ICON;
 }
 
 // A space speaks up only when something in it needs you.
@@ -374,12 +374,13 @@ export default class Spaces extends View {
             cx.notify();
           }))))
       .child(v_flex().id("space-icon-grid").flex_1().min_h(0).gap(6).overflow_y_scrollbar()
-        .child(div().text_size(11).font_semibold().text_color(t.muted).child("Kanto Gym Badges"))
-        .child(h_flex().gap(7).children(BADGES.slice(0, 4).map(tile)))
-        .child(h_flex().gap(7).children(BADGES.slice(4).map(tile))))
+        .child(div().text_size(11).font_semibold().text_color(t.muted).child("Black/White Poké Balls"))
+        .children(Array.from({ length: Math.ceil(BALLS.length / 4) }, (_, row) =>
+          h_flex().gap(7).children(BALLS.slice(row * 4, row * 4 + 4).map(tile))))
+        )
       .child(h_flex().flex_none().gap(7).items_center()
         .child(image(iconPath(this.selectedIcon)).size(24))
-        .child(div().min_w(0).truncate().child(BADGES[Number(this.selectedIcon) - 1][1]))
+        .child(div().min_w(0).truncate().child(BALLS.find(([id]) => id === this.selectedIcon)[1]))
         .child(div().flex_1())
         .child(this.editorButton(t, "cancel-space", "Cancel", () => closeOverlay(overlay)))
         .child(this.editorButton(t, "save-space", "Save", () => this.saveSpace(), true)));

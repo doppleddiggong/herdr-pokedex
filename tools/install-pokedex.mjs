@@ -128,7 +128,7 @@ function stageSpaceIcons(staged, old) {
   const target = path.join(staged, "imported-icons");
   fs.mkdirSync(target);
   const index = {};
-  for (let id = 1; id <= 20; id++) {
+  for (let id = 1; id <= 34; id++) {
     const name = id + ".png";
     const candidates = [path.join(source, name), path.join(old, "imported-icons", name)];
     for (const file of candidates) {
@@ -141,7 +141,7 @@ function stageSpaceIcons(staged, old) {
     }
   }
   fs.writeFileSync(path.join(staged, "icons.js"), "export const importedIcons = " + JSON.stringify(index) + ";\n");
-  console.log("Local Space icon coverage: " + Object.keys(index).length + "/20");
+  console.log("Local Space icon coverage: " + Object.keys(index).length + "/34");
 }
 
 function apply() {

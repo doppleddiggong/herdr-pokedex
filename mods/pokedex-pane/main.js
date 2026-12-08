@@ -35,8 +35,8 @@ function folder(cwd) {
   return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
 }
 
-function elapsed(start) {
-  const seconds = Math.max(0, Math.floor((Date.now() - start) / 1000));
+function elapsed(start, end = Date.now()) {
+  const seconds = Math.max(0, Math.floor((end - start) / 1000));
   const minutes = Math.floor(seconds / 60);
   return minutes + ":" + String(seconds % 60).padStart(2, "0");
 }
@@ -76,12 +76,29 @@ export default class Pane extends View {
     const pic = icon(p.program, 14, t.dim);
     const st = p.status;
     this.working = st === "working";
-    const agent = this.working ? agents().find(a => a.pane === p.pane) : null;
-    const started = agent?.since;
+    const agent = agents().find(a => a.pane === p.pane);
+    const runKey = "last-run-" + p.pane;
+    let lastRun = this.lastRun;
+    if (lastRun === undefined) {
+      try { lastRun = JSON.parse(localStorage.getItem(runKey) ?? "null"); } catch { lastRun = null; }
+    }
+    if (lastRun) lastRun = { ...lastRun };
+    if (this.working && agent?.since != null && lastRun?.started !== agent.since) {
+      lastRun = { started: agent.since, ended: null, tokens: null };
+    }
+    if (!this.working && lastRun && lastRun.ended == null) lastRun.ended = Date.now();
+    const started = lastRun?.started;
     const reading = shared("pokedex.pane.usage");
     const belongsToPane = Boolean(agent && reading?.terminal === agent.address && Date.now() - reading.refreshedAt < 90000);
-    const promptTokens = belongsToPane && started != null && reading.promptObservedAt >= started ? reading.promptTokens : null;
-    const tokens = promptTokens ?? (belongsToPane ? reading.tokens : null);
+    if (lastRun && belongsToPane && reading.promptObservedAt >= lastRun.started &&
+        (lastRun.ended == null || reading.promptObservedAt <= lastRun.ended) && reading.promptTokens != null) {
+      lastRun.tokens = reading.promptTokens;
+    }
+    if (JSON.stringify(lastRun) !== JSON.stringify(this.lastRun)) {
+      localStorage.setItem(runKey, JSON.stringify(lastRun));
+    }
+    this.lastRun = lastRun;
+    const tokens = lastRun?.tokens ?? null;
     const metric = (label, hint, color) => div().px(5).py(2).rounded(4).flex_none()
       .bg(t.chrome).text_size(11).text_color(color).tooltip(hint).child(label);
     const pane = p.pane;
@@ -102,11 +119,10 @@ export default class Pane extends View {
       .when(Boolean(pic), (el) => el.child(pic))
       .child(div().flex_none().truncate().max_w(260).font_medium().text_color(t.foreground).child(name))
       .child(div().flex_1().truncate().text_color(t.dim).child(folder(p.cwd)))
-      .when(started != null, el => el.child(metric(elapsed(started), "Elapsed since the agent reported Working", t.working)))
-      .when(this.working, el => el.child(metric(
-        tokens == null ? "Tokens —" : Number(tokens).toLocaleString() + (promptTokens == null ? " ctx" : " tokens"),
-        promptTokens != null ? "Tokens reported for the current Codex prompt" :
-          tokens != null ? "Session context tokens" : "No verified token reading for this pane · see Usage",
+      .when(started != null, el => el.child(metric(elapsed(started, lastRun.ended ?? Date.now()), "Time spent on the latest command", t.working)))
+      .when(started != null, el => el.child(metric(
+        tokens == null ? "Tokens —" : Number(tokens).toLocaleString() + " tokens",
+        tokens != null ? "Tokens reported for the latest command" : "No verified command token reading · see Usage",
         tokens == null ? t.dim : t.foreground)))
       .when(st === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
       .when(st === "blocked", el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).child("Needs you")))

@@ -35,6 +35,15 @@ def prepare(source: Path, destination: Path):
                 except (OSError, ValueError, EOFError, SyntaxError) as error:
                     print(f"Skipped invalid sprite {original.name}: {error}", file=sys.stderr)
             if entry:
+                if "gif" in entry:
+                    # Match the animated canvas and artwork in the picker and idle state.
+                    with Image.open(stage / f"{species}.gif") as animation:
+                        animation.seek(0)
+                        still = animation.convert("RGBA")
+                        still_path = stage / f"{species}.png"
+                        still.save(still_path, format="PNG")
+                        entry["png"] = [still.width, still.height,
+                                        zlib.adler32(still_path.read_bytes())]
                 entries[species] = entry
 
         (stage / "index.json").write_text(

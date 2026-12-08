@@ -54,10 +54,9 @@ function footer(panel) {
 export function limitsPanel(model, session, panel) {
   const { t } = panel;
   const body = panelShell(panel);
-  const sessionInPanel = inPanel(panel.prefs, "session");
   if (session) body.child(sessionBlock(session, t)).child(rule(t));
-  if (sessionInPanel && panel.manual) body.child(changeSession(panel));
-  if (sessionInPanel && panel.choices) body.child(sessionPicker(panel)).child(rule(t));
+  if (panel.manual) body.child(changeSession(panel));
+  if (panel.choices) body.child(sessionPicker(panel)).child(rule(t));
   model.groups.forEach((g, i) => {
     if (i > 0) body.child(rule(t));
     body.child(g.kind === "spend" ? spendLine(g, t) : limitsGroup(g, model.arrows, panel));
