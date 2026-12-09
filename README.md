@@ -1,6 +1,6 @@
 # Pokémon Pixel Skin for Herdr
 
-**English** · [한국어](README.ko.md)
+**en** · [ko](README.ko.md)
 
 A Pokémon pixel skin for Herdr with Black and White themes, English names for the original 151 Pokémon, Generation V Black/White front animations, 26 ball icons for Spaces, agent customization, and usage limits.
 

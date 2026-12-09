@@ -1,6 +1,6 @@
 # Pokémon Pixel Skin for Herdr
 
-[English](README.md) · **한국어**
+[en](README.md) · **ko**
 
 Herdr를 위한 포켓몬 도트 스킨입니다. 블랙·화이트 테마, 관동 151종의 영어 이름과 5세대 Black/White 정면 애니메이션, 볼 26종 Space 아이콘, 에이전트 편집, Usage 표시를 제공합니다.
 
