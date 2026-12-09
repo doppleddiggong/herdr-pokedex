@@ -185,9 +185,6 @@
     12,
     16
   ],
-  "theme": {
-    "light": "herdr-pokedex",
-    "dark": "herdr-pokedex"
-  },
+  "theme": "pokemon-black",
   "ui_font": ".SystemUIFont"
 }

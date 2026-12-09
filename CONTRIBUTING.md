@@ -1,28 +1,28 @@
 # Contributing
 
-Thanks for helping the Fellowship. Bug reports, fixes, new art and Linux or Windows testing are all welcome.
+Bug reports, fixes, new art and cross-platform testing for Pokémon Pixel Skin are welcome.
 
 ## Reporting a bug
 
-Open an issue with the bug template. Include your Herdr version (`herdr-app --version`), your system and a screenshot. Linux and Windows haven't been tested yet, so reports from them help the most.
+Open an issue with the bug template. Include your Herdr version (`herdr-app --version`), operating system, selected theme and a screenshot. The current build has been verified on Windows; macOS and Linux testing is welcome.
 
 ## Making a change
 
 1. Fork the repo and create a branch.
 2. Make your change. Where things live:
-   - `layouts/middle-earth.json`: the window layout.
-   - `themes/`: the Shire (light) and Mordor (dark) colors.
-   - `mods/`: the code. `fellowship` is the agents list, `fellowship-toast` the notifications, `fellowship-status` the status bar and `realms` the spaces list.
-   - `tools/sprites.py`: every sprite and emblem, as grids (24x24 agents, 16x16 emblems).
-3. To change art, edit the grids in `tools/sprites.py`, never the SVG or PNG files. Then regenerate:
+   - `layouts/herdr-pokedex.json`: the window layout, defaulting to `pokemon-black`.
+   - `themes/pokemon-black.json`, `themes/pokemon-white.json`: dark and light colors, including all 16 ANSI colors. `themes/herdr-pokedex.json` is retained for compatibility.
+   - `mods/pokedex-agents`, `pokedex-spaces`, `pokedex-status`, `pokedex-pane`: agent cards, Spaces, status summary and terminal headers. `mods/usage-limits` provides usage and session settings.
+   - `tools/prepare-gen-v.py`, `tools/prepare-space-icons.py`: local Pokémon sprite and ball-icon preparation; see `RECIPE.md` for inputs.
+   - Other layouts and mods are references inherited from the base project; keep unrelated changes out of Pokémon updates.
+3. Run the relevant checks:
 
    ```sh
-   python3 tools/sprites.py
-   python3 tools/banners.py   # needs Pillow
-   python3 tools/header.py    # only if the base or rare sprites changed
+   node --test tests/*.test.js
+   node tools/check-theme-contrast.mjs
    ```
 
-4. Install your copy and check it. On macOS and Linux, `./install.sh` copies it into your Herdr home and runs `herdr-app check` on each mod. Your previous files go to `backups/middle-earth-<time>/`.
+4. Read the destination's `AGENTS.md` and `AGENTS.local.md` first. Use `node tools/install-pokedex.mjs install` for a new installation or `update` for an existing managed installation. The installer checks each mod and keeps backups under the app home's `backups/herdr-pokedex/`. For themes only, use `install-themes` (append `herdr-pokedex-dev` for that local development layout).
 5. Try it in Herdr: start an agent and watch it work, wait, finish and need you, in both light and dark mode.
 6. If you changed how the layout looks or behaves, update `RECIPE.md` too. The Herdr gallery and other people's agents build from it.
 7. Open a pull request and fill in the checklist.

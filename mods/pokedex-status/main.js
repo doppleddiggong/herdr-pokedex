@@ -2,12 +2,12 @@ import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, agents, theme, run, window, keys, setBadge, checking } from "herdr";
 
-// Agent counts by status, most urgent first, in the fellowship mod's words.
+// Agent counts by status, most urgent first, using Herdr's status labels.
 const QUEST = [
-  ["blocked", "wild Pokémon appeared!"],
-  ["done", "done"],
-  ["working", "in tall grass"],
-  ["idle", "at Pokémon Center"],
+  ["blocked", "Needs you"],
+  ["done", "Done"],
+  ["working", "Working"],
+  ["idle", "Idle"],
 ];
 
 const WAITING_STATUS = "blocked";

@@ -190,8 +190,8 @@
   ],
   "toast": "fellowship-toast",
   "theme": {
-    "light": "shire",
-    "dark": "mordor"
+    "light": "herdr-pokedex",
+    "dark": "herdr-pokedex"
   },
   "ui_font": ".SystemUIFont",
   "preview": "layouts/middle-earth.png"

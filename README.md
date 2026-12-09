@@ -2,7 +2,7 @@
 
 **English** · [한국어](README.ko.md)
 
-A Pokémon pixel skin for Herdr with a solid dark terminal, English names for the original 151 Pokémon, Generation V Black/White front animations, 26 ball icons for Spaces, agent customization, and usage limits.
+A Pokémon pixel skin for Herdr with Black and White themes, English names for the original 151 Pokémon, Generation V Black/White front animations, 26 ball icons for Spaces, agent customization, and usage limits.
 
 Built on Middle-earth for Herdr. The original license notice is preserved in this repository. [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth) · [License](LICENSE)
 
@@ -32,7 +32,7 @@ Read your local `~/.config/herdr-app/AGENTS.md` and this repository's recipe fir
 | Path | Purpose |
 | --- | --- |
 | `layouts/herdr-pokedex.json` | Window layout |
-| `themes/herdr-pokedex.json` | Dark theme and ANSI palette |
+| `themes/pokemon-black.json`, `themes/pokemon-white.json` | Zekrom dark / Reshiram light themes and ANSI palettes |
 | `mods/pokedex-agents/` | Agent cards and name/avatar editor |
 | `mods/pokedex-spaces/` | Spaces and ball picker |
 | `mods/pokedex-status/` | Status summary |
@@ -48,6 +48,12 @@ herdr-app do layout.switch --name herdr-pokedex
 ```
 
 The other layouts and mods in this repository are reference files from the base project. This build was verified on Windows with Herdr 0.1.20.
+
+Both Pokémon themes are installed together. The default is `pokemon-black` (Zekrom); select `pokemon-white` (Reshiram) in Settings. To update only an existing layout's themes, run `node tools/install-pokedex.mjs install-themes` (append `herdr-pokedex-dev` for the development layout). Installed files are backed up before replacement. The legacy `herdr-pokedex` theme is retained for compatibility.
+
+Herdr remembers theme choices separately for light and dark appearances. If Appearance is fixed to Dark, switch it to Light and select `pokemon-white`.
+
+The standard installation is named **Pokémon Pixel Skin**; `(Dev)` is only the name of this machine's development copy. Layouts and color themes are separate Settings lists. Other layouts such as `agent-identity` are not installed by this package. Status labels use Herdr's `Idle`, `Working`, `Needs you` and `Done`.
 
 ### Node.js helper installer
 

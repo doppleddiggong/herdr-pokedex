@@ -2,7 +2,7 @@
 
 [English](README.md) · **한국어**
 
-Herdr를 위한 포켓몬 도트 스킨입니다. 단색 다크 터미널, 관동 151종의 영어 이름과 5세대 Black/White 정면 애니메이션, 볼 26종 Space 아이콘, 에이전트 편집, Usage 표시를 제공합니다.
+Herdr를 위한 포켓몬 도트 스킨입니다. 블랙·화이트 테마, 관동 151종의 영어 이름과 5세대 Black/White 정면 애니메이션, 볼 26종 Space 아이콘, 에이전트 편집, Usage 표시를 제공합니다.
 
 [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth)를 기반으로 제작했습니다. 원본 라이선스는 [LICENSE](LICENSE)에 유지됩니다.
 
@@ -14,6 +14,7 @@ Herdr를 위한 포켓몬 도트 스킨입니다. 단색 다크 터미널, 관�
 - Space를 우클릭하면 이름과 볼 26종을 선택할 수 있습니다.
 - 원본 Herdr Usage Limits 모드의 서비스·모델별 한도, 초기화 시각, 표시 설정과 세션 선택을 제공합니다.
 - 터미널 헤더에 마지막 명령의 시간과 확인 가능한 소비 토큰을 완료 후에도 표시합니다.
+- 상태명은 Herdr 기본 표기인 `Idle`, `Working`, `Needs you`, `Done`을 사용합니다.
 
 ## 설치
 
@@ -32,7 +33,7 @@ Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/dop
 | 경로 | 역할 |
 | --- | --- |
 | `layouts/herdr-pokedex.json` | 전체 레이아웃 |
-| `themes/herdr-pokedex.json` | 다크 테마와 ANSI 팔레트 |
+| `themes/pokemon-black.json`, `themes/pokemon-white.json` | 제크로무 다크 / 레시라무 라이트 테마와 ANSI 팔레트 |
 | `mods/pokedex-agents/` | 에이전트 카드와 이름·아바타 편집 |
 | `mods/pokedex-spaces/` | Space 목록과 볼 선택 |
 | `mods/pokedex-status/` | 상태 요약 |
@@ -48,6 +49,12 @@ herdr-app do layout.switch --name herdr-pokedex
 ```
 
 이 저장소의 다른 레이아웃과 모드는 기반 프로젝트의 참고 파일입니다. 이 빌드는 Windows의 Herdr 0.1.20에서 검증했습니다.
+
+두 테마가 함께 설치되며 기본값은 `pokemon-black`(제크로무)입니다. Settings에서 `pokemon-white`(레시라무)를 선택할 수 있습니다. 기존 레이아웃의 테마만 갱신하려면 `node tools/install-pokedex.mjs install-themes`를 실행합니다. 개발 설치는 끝에 `herdr-pokedex-dev`를 붙입니다. 덮어쓰기 전 설치본을 백업하며, 기존 `herdr-pokedex` 테마는 호환용으로 유지합니다.
+
+Herdr는 밝은 테마와 어두운 테마 선택을 각각 저장합니다. Appearance가 Dark로 고정되어 있다면 Light로 전환한 뒤 `pokemon-white`를 선택합니다.
+
+일반 설치의 표시 이름은 **Pokémon Pixel Skin**입니다. 이 PC의 개발 복사본에만 `(Dev)`가 붙습니다. Settings의 레이아웃 목록과 컬러 테마 목록은 별개이며, `agent-identity` 같은 별도 레이아웃은 이 패키지의 설치 대상이 아닙니다.
 
 ### Node.js 보조 설치기
 

@@ -84,7 +84,7 @@ function icon(p, size, color) {
 const CAST_KEY = "pokedex.agents";
 const SPRITE_SIZE = 36;
 const RAIL_SPRITE_SIZE = 28;
-const MOOD = { working: "in tall grass", blocked: "wild Pokémon appeared!", idle: "at Pokémon Center", resting: "at Pokémon Center", done: "Done" };
+const MOOD = { working: "Working", blocked: "Needs you", idle: "Idle", resting: "Idle", done: "Done" };
 const moodOf = status => MOOD[status] ?? status;
 const titleCase = id => catalog[id - 1]?.name ?? "";
 const STATS_PERIOD = 15000;

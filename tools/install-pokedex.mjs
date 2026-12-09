@@ -16,7 +16,8 @@ const replaceAgents = action === "update" && options.length === 1 && options[0] 
 const replaceModified = action === "update" && options.length === 1 && options[0] === "--replace-modified";
 const application = process.env.HERDR_APP_EXE || "herdr-app";
 const activeRecord = path.join(state, "previous-layout.json");
-const entries = ["layouts/herdr-pokedex.json", "themes/herdr-pokedex.json", "mods/pokedex-agents", "mods/pokedex-status", "mods/pokedex-spaces", "mods/pokedex-pane", "mods/usage-limits"];
+const themeEntries = ["themes/pokemon-black.json", "themes/pokemon-white.json"];
+const entries = ["layouts/herdr-pokedex.json", "themes/herdr-pokedex.json", ...themeEntries, "mods/pokedex-agents", "mods/pokedex-status", "mods/pokedex-spaces", "mods/pokedex-pane", "mods/usage-limits"];
 const exists = fs.existsSync;
 const modNames = ["pokedex-agents", "pokedex-spaces", "pokedex-status", "pokedex-pane", "usage-limits"];
 const generated = new Set(["gpui-kit.d.ts", "__pycache__"]);
@@ -144,7 +145,64 @@ function stageSpaceIcons(staged, old) {
   console.log("Local Space icon coverage: " + Object.keys(index).length + "/34");
 }
 
+// Upgrade the look of an existing standard or development layout without
+// replacing its mod references, sprites or local structural changes.
+function installThemes() {
+  const name = options[0] ?? "herdr-pokedex";
+  if (options.length > 1 || !["herdr-pokedex", "herdr-pokedex-dev"].includes(name)) {
+    throw new Error("Use install-themes [herdr-pokedex|herdr-pokedex-dev].");
+  }
+  const layoutEntry = `layouts/${name}.json`;
+  const layoutPath = path.join(home, layoutEntry);
+  const layout = JSON.parse(fs.readFileSync(layoutPath, "utf8"));
+  const sources = themeEntries.map(entry => [entry, fs.readFileSync(path.join(root, entry))]);
+  layout.theme = "pokemon-black";
+  const writes = [...sources, [layoutEntry, Buffer.from(JSON.stringify(layout, null, 2) + "\n")]];
+  fs.mkdirSync(state, { recursive: true });
+  const lock = path.join(state, "lock");
+  fs.mkdirSync(lock);
+  try {
+    const backup = fs.mkdtempSync(path.join(state, "themes-"));
+    const previous = exists(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")) : null;
+    const saved = writes.map(([entry]) => [entry, exists(path.join(home, entry))
+      ? fs.readFileSync(path.join(home, entry)) : null]);
+    // Finish every backup before changing any installed file.
+    for (const [entry, bytes] of saved) if (bytes !== null) {
+      const target = path.join(backup, entry);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, bytes);
+    }
+    if (previous) copy(manifest, path.join(backup, "manifest.json"));
+    try {
+      for (const [entry, bytes] of writes) {
+        const target = path.join(home, entry);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, bytes);
+        console.log(`install ${entry}`);
+      }
+      if (previous) {
+        const next = { ...previous };
+        for (const [entry] of writes) {
+          if (entry.startsWith("themes/") || Object.hasOwn(previous, entry)) next[entry] = hash(path.join(home, entry));
+        }
+        fs.writeFileSync(manifest, JSON.stringify(next, null, 2) + "\n");
+      }
+    } catch (error) {
+      for (const [entry, bytes] of saved) {
+        if (bytes === null) fs.rmSync(path.join(home, entry), { force: true });
+        else fs.writeFileSync(path.join(home, entry), bytes);
+      }
+      if (previous) fs.copyFileSync(path.join(backup, "manifest.json"), manifest);
+      throw error;
+    }
+    console.log(`Backup: ${backup}`);
+  } finally {
+    fs.rmdirSync(lock);
+  }
+}
+
 function apply() {
+  if (action === "install-themes") return installThemes();
   if (!["install", "update", "remove"].includes(action)) throw new Error("Use install, update or remove.");
   if (options.length && !replaceAgents && !replaceModified) throw new Error("Unknown option. Use update --replace-modified to back up and replace modified package files.");
   if (!fs.statSync(home, { throwIfNoEntry: false })?.isDirectory()) throw new Error("Herdr home missing: " + home);

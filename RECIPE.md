@@ -4,12 +4,12 @@
 
 ### 현재 프로젝트 구성
 
-268px 왼쪽 사이드바에 Spaces와 Agents, 중앙에 탭과 터미널 분할 화면 및 Files/Changes 패널, 하단 28px 바에 상태 요약과 Usage Limits를 표시합니다. 밝은 모드와 어두운 모드 모두 `herdr-pokedex` 테마를 사용합니다.
+268px 왼쪽 사이드바에 Spaces와 Agents, 중앙에 탭과 터미널 분할 화면 및 Files/Changes 패널, 하단 28px 바에 상태 요약과 Usage Limits를 표시합니다. 기본 테마는 `pokemon-black`이며 Settings에서 `pokemon-white`로 전환할 수 있습니다.
 
 | 설치 경로 | 역할 |
 | --- | --- |
 | layouts/herdr-pokedex.json | 레이아웃과 모드 연결 |
-| themes/herdr-pokedex.json | 배경, 상태 색상, ANSI 팔레트 |
+| themes/pokemon-black.json, themes/pokemon-white.json | 다크·라이트 배경, 상태 색상, ANSI 팔레트 |
 | mods/pokedex-agents/ | 에이전트 목록과 EditAgent 이름·포켓몬 편집 |
 | mods/pokedex-spaces/ | Space 목록과 이름·볼 편집 |
 | mods/pokedex-status/ | 상태 요약 |
@@ -55,6 +55,10 @@ $env:POKEDEX_SPRITE_DIR = Join-Path (Get-Location) '.pokedex-sprites/original'
 node tools/install-pokedex.mjs install
 # 설치 도구로 관리하는 기존 설치 갱신
 node tools/install-pokedex.mjs update
+# 기존 레이아웃의 테마만 설치 (모드·스프라이트 보존)
+node tools/install-pokedex.mjs install-themes
+# 이 PC의 개발 복사본
+node tools/install-pokedex.mjs install-themes herdr-pokedex-dev
 ```
 
 설치 도구는 표의 파일을 복사하고 다섯 모드를 검사하며 백업과 설치 기록을 저장합니다. 실행 중인 창을 감지하면 이전 레이아웃을 기록하고 `herdr-pokedex`로 전환합니다. 필요하면 Herdr 레이아웃 선택창에서 선택합니다.
@@ -79,6 +83,10 @@ Windows에서는 Usage Limits에 마우스를 올리고 **This session → Choos
 
 ### 검증과 복구
 
+색상 대비는 `node tools/check-theme-contrast.mjs`로 검증합니다. text는 배경 대비 7:1, muted·상태·accent는 4.5:1, ANSI brightBlack·white·brightWhite는 3:1 이상이어야 합니다. 화이트 테마의 ANSI brightWhite는 이 기준에 맞춰 `#858E98`로 조정했습니다. 테마 JSON에는 이미지 미리보기 키가 없으며, `preview`는 레이아웃에서만 지원됩니다.
+
+일반 설치 이름은 **Pokémon Pixel Skin**이며 `(Dev)`는 로컬 개발 복사본 이름입니다. 상태 문구는 `Idle`, `Working`, `Needs you`, `Done`을 사용합니다. Light 테마를 보려면 Appearance를 Light로 바꾼 뒤 `pokemon-white`를 선택합니다.
+
 다섯 설치 모드 각각에 `herdr-app check <mod folder>`를 실행합니다. 레이아웃을 다시 선택하고 Working 애니메이션, 정지 상태와 EditAgent 크기, 이름·포켓몬 선택 유지, 볼 선택, 터미널 분할 및 Usage Limits를 확인합니다.
 
 Usage Limits는 로컬 제공자 CLI와 세션 기록을 읽으며 OpenCode Go는 계정 정보로 사용량 엔드포인트를 호출합니다. Windows에서는 Git for Windows 셸과 Codex 세션 도우미용 Python이 필요합니다. 사용량과 헤더 토큰 정보는 서비스 응답 및 연결된 세션의 가용 데이터에 따릅니다.
@@ -96,12 +104,12 @@ node tools/install-pokedex.mjs remove
 
 ### Current project
 
-The 268px sidebar contains Spaces and Agents. The main column contains tabs, terminal splits and a Files/Changes panel. A 28px bottom bar shows status and Usage Limits. Both appearances use the `herdr-pokedex` theme.
+The 268px sidebar contains Spaces and Agents. The main column contains tabs, terminal splits and a Files/Changes panel. A 28px bottom bar shows status and Usage Limits. The default theme is `pokemon-black`; choose `pokemon-white` in Settings for the light theme.
 
 | Installation path | Purpose |
 | --- | --- |
 | layouts/herdr-pokedex.json | Layout and mod references |
-| themes/herdr-pokedex.json | Backgrounds, status colors and ANSI palette |
+| themes/pokemon-black.json, themes/pokemon-white.json | Dark/light backgrounds, status colors and ANSI palettes |
 | mods/pokedex-agents/ | Agent cards and EditAgent name/avatar editor |
 | mods/pokedex-spaces/ | Spaces and name/ball editor |
 | mods/pokedex-status/ | Status summary |
@@ -147,6 +155,10 @@ $env:POKEDEX_SPRITE_DIR = Join-Path (Get-Location) '.pokedex-sprites/original'
 node tools/install-pokedex.mjs install
 # Update an installation managed by the helper
 node tools/install-pokedex.mjs update
+# Update only themes, preserving mods and sprites
+node tools/install-pokedex.mjs install-themes
+# Local development copy
+node tools/install-pokedex.mjs install-themes herdr-pokedex-dev
 ```
 
 The helper copies the listed paths, checks all five mods and records backups and an installation manifest. When it detects a running window, it records the previous layout and switches to `herdr-pokedex`. Select it in the layout picker if needed.
@@ -170,6 +182,10 @@ The terminal header shows elapsed time and verified token consumption for the la
 On Windows, hover over Usage Limits, click **This session → Choose Codex session…**, and select the current conversation. Context, Calls and Compactions in Settings control statistics visibility. Use the session picker to bind the conversation. Token readings then refresh automatically. Restarting the Codex process may require selecting the session again. Candidate discovery uses the running Codex process working directory. Token recovery for commands completed before binding is not guaranteed.
 
 ### Verification and recovery
+
+Run `node tools/check-theme-contrast.mjs` to check text against the background at 7:1, muted/status/accent at 4.5:1, and ANSI brightBlack/white/brightWhite at 3:1. White's ANSI brightWhite is adjusted to `#858E98` to meet the threshold. Theme JSON has no image preview field; `preview` is supported only for layouts.
+
+The standard layout is named **Pokémon Pixel Skin**; `(Dev)` is a local development-copy label. Status labels are `Idle`, `Working`, `Needs you` and `Done`. To view the light theme, set Appearance to Light and choose `pokemon-white`.
 
 Run `herdr-app check <mod folder>` for each of the five installed mods. Reselect the layout and verify Working animations, idle/EditAgent sizes, persisted names and avatar choices, balls, terminal splits and Usage Limits.
 
