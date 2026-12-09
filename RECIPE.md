@@ -16,7 +16,7 @@
 | mods/pokedex-pane/ | 터미널 헤더, Working 경과 시간과 토큰 정보 |
 | mods/usage-limits/ | 제공자·모델 사용량과 세션 설정 |
 
-Herdr 기본 모드 `workspace-chrome`, `tabs`, `files`, `changes`도 사용합니다. 저장소의 다른 레이아웃과 모드는 기반 프로젝트 참고 자료입니다.
+Herdr 기본 모드 `workspace-chrome`, `tabs`, `files`, `changes`도 사용합니다. Middle-earth 실행 자산은 포함하지 않으며 원본 출처와 라이선스는 README와 LICENSE에 유지합니다.
 
 Working 상태는 151종 Black/White 정면 GIF를 재생합니다. 정지 상태와 EditAgent는 같은 GIF의 첫 프레임에서 생성한 PNG를 사용해 이미지와 캔버스 크기를 맞춥니다. 에이전트 왼쪽 클릭은 터미널 선택, 오른쪽 클릭은 이름·포켓몬 편집입니다. 검색은 한국어·영어 이름과 도감 번호를 지원합니다. 이름 Reset 후 저장하면 선택한 포켓몬의 영어 기본 이름으로 돌아갑니다. 카드와 편집창은 실제 터미널 주소를 표시하며 편집창에서 복사할 수 있습니다.
 
@@ -116,7 +116,7 @@ The 268px sidebar contains Spaces and Agents. The main column contains tabs, ter
 | mods/pokedex-pane/ | Terminal header, Working elapsed time and tokens |
 | mods/usage-limits/ | Provider/model usage and session settings |
 
-The layout also uses Herdr's `workspace-chrome`, `tabs`, `files` and `changes` mods. Other layouts and mods are base-project references.
+The layout also uses Herdr's built-in `workspace-chrome`, `tabs`, `files` and `changes` mods. Middle-earth runtime assets are not included; original attribution is retained in the README and LICENSE.
 
 Working agents play Black/White front GIFs for the original 151 Pokémon. Idle states and EditAgent use PNGs extracted from those GIFs' first frames, matching artwork and canvas dimensions. Left-click focuses a terminal. Right-click edits its name and Pokémon. Search accepts Korean names, English names and Pokédex numbers. Reset the name and save to restore the selected Pokémon's English default name. Cards and the editor show the real terminal address, which the editor can copy.
 

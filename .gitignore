@@ -2,6 +2,7 @@
 __pycache__/
 *.bak-*
 /.pokedex-sprites/
+/backups/
 /mods/pokedex-agents/black-white/
 /mods/pokedex-agents/black-white-import-*/
 /mods/pokedex-*/gpui-kit.d.ts

@@ -60,7 +60,7 @@ Run `herdr-app check <mod folder>` for each of the five installed mods, then swi
 herdr-app do layout.switch --name herdr-pokedex
 ```
 
-The other layouts and mods in this repository are reference files from the base project. This build was verified on Windows with Herdr 0.1.20.
+This repository includes only the layout and mods used by Pokémon Pixel Skin. This build was verified on Windows with Herdr 0.1.20.
 
 Both Pokémon themes are installed together. The default is `pokemon-black` (Zekrom); select `pokemon-white` (Reshiram) in Settings. To update only an existing layout's themes, run `node tools/install-pokedex.mjs install-themes` (append `herdr-pokedex-dev` for the development layout). Installed files are backed up before replacement. The legacy `herdr-pokedex` theme is retained for compatibility.
 

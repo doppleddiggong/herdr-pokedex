@@ -14,7 +14,7 @@ Open an issue with the bug template. Include your Herdr version (`herdr-app --ve
    - `themes/pokemon-black.json`, `themes/pokemon-white.json`: dark and light colors, including all 16 ANSI colors. `themes/herdr-pokedex.json` is retained for compatibility.
    - `mods/pokedex-agents`, `pokedex-spaces`, `pokedex-status`, `pokedex-pane`: agent cards, Spaces, status summary and terminal headers. `mods/usage-limits` provides usage and session settings.
    - `tools/prepare-gen-v.py`, `tools/prepare-space-icons.py`: local Pokémon sprite and ball-icon preparation; see `RECIPE.md` for inputs.
-   - Other layouts and mods are references inherited from the base project; keep unrelated changes out of Pokémon updates.
+   - Keep unrelated layouts and local backups out of the package. The README and LICENSE retain the base project's attribution.
 3. Run the relevant checks:
 
    ```sh

@@ -61,7 +61,7 @@ Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/dop
 herdr-app do layout.switch --name herdr-pokedex
 ```
 
-이 저장소의 다른 레이아웃과 모드는 기반 프로젝트의 참고 파일입니다. 이 빌드는 Windows의 Herdr 0.1.20에서 검증했습니다.
+이 저장소는 포켓몬 스킨에 필요한 레이아웃과 모드만 포함합니다. 이 빌드는 Windows의 Herdr 0.1.20에서 검증했습니다.
 
 두 테마가 함께 설치되며 기본값은 `pokemon-black`(제크로무)입니다. Settings에서 `pokemon-white`(레시라무)를 선택할 수 있습니다. 기존 레이아웃의 테마만 갱신하려면 `node tools/install-pokedex.mjs install-themes`를 실행합니다. 개발 설치는 끝에 `herdr-pokedex-dev`를 붙입니다. 덮어쓰기 전 설치본을 백업하며, 기존 `herdr-pokedex` 테마는 호환용으로 유지합니다.
 
