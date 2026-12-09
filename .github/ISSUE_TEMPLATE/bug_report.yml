@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in the Middle-earth layout doesn't work or looks wrong.
+description: Something in Pokémon Pixel Skin doesn't work or looks wrong.
 labels: [bug]
 body:
   - type: textarea
@@ -14,7 +14,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Install with ./install.sh
+        1. Install Pokémon Pixel Skin
         2. Start an agent
         3. ...
     validations:
@@ -24,7 +24,7 @@ body:
     attributes:
       label: Herdr version
       description: The output of `herdr-app --version`.
-      placeholder: herdr-app 0.1.16
+      placeholder: Paste your installed Herdr version here.
     validations:
       required: true
   - type: dropdown
@@ -38,7 +38,21 @@ body:
     id: install
     attributes:
       label: How you installed it
-      options: [install.sh, With an agent, By hand]
+      options: [Node.js installer, install.sh wrapper, With an agent, By hand]
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Color theme
+      options: [pokemon-black, pokemon-white, Legacy herdr-pokedex, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: appearance
+    attributes:
+      label: Appearance
+      options: [Dark, Light, System]
     validations:
       required: true
   - type: textarea

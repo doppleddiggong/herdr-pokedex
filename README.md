@@ -4,9 +4,22 @@
 
 A Pokémon pixel skin for Herdr with Black and White themes, English names for the original 151 Pokémon, Generation V Black/White front animations, 26 ball icons for Spaces, agent customization, and usage limits.
 
+![Pokémon Pixel Skin: Black and White themes side by side](preview.png)
+
+| Pokémon Black · Zekrom | Pokémon White · Reshiram |
+| --- | --- |
+| Dark surfaces and electric-blue focus | Light surfaces and warm-orange focus |
+| [View full screenshot](docs/images/pokemon-black.png) | [View full screenshot](docs/images/pokemon-white.png) |
+
+Screenshots show the actual Windows app; terminal text is a presentation demo.
+
 Built on Middle-earth for Herdr. The original license notice is preserved in this repository. [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth) · [License](LICENSE)
 
 ## Features
+
+![Pokémon agent cards and native status labels in both themes](docs/images/agent-cards.png)
+
+Your party at a glance: Pokémon sprites, agent names and `Working` / `Idle` status. Right-click a card to change its name and Pokémon.
 
 - Working agents loop local GIF sprites. Other states and the picker use stationary images.
 - Right-click an agent to edit its display name and Pokémon icon in one window.

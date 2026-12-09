@@ -4,9 +4,22 @@
 
 Herdr를 위한 포켓몬 도트 스킨입니다. 블랙·화이트 테마, 관동 151종의 영어 이름과 5세대 Black/White 정면 애니메이션, 볼 26종 Space 아이콘, 에이전트 편집, Usage 표시를 제공합니다.
 
+![포켓몬 픽셀 스킨: 블랙·화이트 테마 비교](preview.png)
+
+| Pokémon Black · 제크로무 | Pokémon White · 레시라무 |
+| --- | --- |
+| 어두운 배경과 전기빛 파란 포커스 | 밝은 배경과 따뜻한 주황 포커스 |
+| [전체 화면 보기](docs/images/pokemon-black.png) | [전체 화면 보기](docs/images/pokemon-white.png) |
+
+Windows 앱의 실제 화면입니다. 터미널에는 촬영용 기능 안내를 표시했습니다.
+
 [Middle-earth for Herdr](https://github.com/joaovitorwoliveira/herdr-middle-earth)를 기반으로 제작했습니다. 원본 라이선스는 [LICENSE](LICENSE)에 유지됩니다.
 
 ## 주요 기능
+
+![두 테마의 포켓몬 에이전트 카드와 기본 상태명](docs/images/agent-cards.png)
+
+포켓몬 스프라이트, 에이전트 이름, `Working`·`Idle` 상태를 한눈에 확인합니다. 카드를 우클릭하면 이름과 포켓몬을 바꿀 수 있습니다.
 
 - Working 에이전트는 로컬 GIF를 반복 재생합니다. 다른 상태와 선택 창에서는 정지 이미지를 표시합니다.
 - 에이전트를 우클릭하면 이름과 포켓몬 아이콘을 한 창에서 편집할 수 있습니다.
